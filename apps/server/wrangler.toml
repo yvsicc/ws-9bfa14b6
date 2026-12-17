@@ -15,12 +15,12 @@ new_sqlite_classes = ["TeamRoom"]
 [[d1_databases]]
 binding = "DB"
 database_name = "adapt"
-database_id = "00000000-0000-0000-0000-000000000000"
+database_id = "d4821706-2575-4fdf-b2e6-66e8c6bf2b04"
 
 [vars]
 SERVER_NAME = "Adapt team server"
 # Client ID of your GitHub OAuth app (Device Flow enabled). Public, not a secret.
-GITHUB_CLIENT_ID = ""
+GITHUB_CLIENT_ID = "Ov23liyBydjkfVQH2nYV"
 # Where the invite page sends people who don't have the app yet.
 APP_DOWNLOAD_URL = ""
 # Never turn this on in production: it lets anyone sign in as any name. Local testing only.
