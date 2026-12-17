@@ -1,0 +1,27 @@
+# Adapt team server: a Cloudflare Worker (free plan) with one Durable Object per team.
+# First deploy: run `npm run setup -w @adapt/server` (creates the database and fills in database_id).
+name = "adapt-team-server"
+main = "src/index.ts"
+compatibility_date = "2025-09-01"
+
+[[durable_objects.bindings]]
+name = "ROOMS"
+class_name = "TeamRoom"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["TeamRoom"]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "adapt"
+database_id = "00000000-0000-0000-0000-000000000000"
+
+[vars]
+SERVER_NAME = "Adapt team server"
+# Client ID of your GitHub OAuth app (Device Flow enabled). Public, not a secret.
+GITHUB_CLIENT_ID = ""
+# Where the invite page sends people who don't have the app yet.
+APP_DOWNLOAD_URL = ""
+# Never turn this on in production: it lets anyone sign in as any name. Local testing only.
+DEV_AUTH = "0"

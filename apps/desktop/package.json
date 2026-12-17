@@ -1,0 +1,47 @@
+{
+  "name": "@adapt/desktop",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Adapt: a team harness for Claude Code",
+  "main": "out/main/index.js",
+  "scripts": {
+    "dev": "electron-vite dev",
+    "build": "electron-vite build",
+    "start": "electron-vite preview",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "dist": "electron-vite build && electron-builder",
+    "smoke": "electron-vite build && node e2e/smoke.mjs",
+    "e2e": "electron-vite build && node e2e/smoke.mjs && node e2e/team.mjs && node e2e/github.mjs && node e2e/update.mjs",
+    "e2e:team": "electron-vite build && node e2e/team.mjs",
+    "e2e:update": "electron-vite build && node e2e/update.mjs",
+    "e2e:github": "electron-vite build && node e2e/github.mjs"
+  },
+  "type": "module",
+  "dependencies": {
+    "@adapt/guard": "^0.1.0",
+    "@anthropic-ai/claude-agent-sdk": "^0.3.348",
+    "@adapt/protocol": "^0.1.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.3.5",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "electron": "45.7.0",
+    "electron-builder": "^26.18.0",
+    "electron-vite": "^6.0.0",
+    "lucide-react": "^1.93.0",
+    "playwright-core": "^1.66.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-markdown": "^10.1.0",
+    "remark-gfm": "^4.0.1",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.4"
+  },
+  "author": "Adapt",
+  "productName": "Adapt"
+}

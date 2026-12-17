@@ -1,0 +1,17 @@
+{
+  "name": "adapt",
+  "private": true,
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "npm run dev -w @adapt/desktop",
+    "build": "npm run build -w @adapt/desktop",
+    "test": "npm test -w @adapt/guard && npm test -w @adapt/protocol && npm test -w @adapt/server",
+    "typecheck": "npm run typecheck -w @adapt/desktop && npm run typecheck -w @adapt/server",
+    "server:dev": "npm run dev -w @adapt/server",
+    "server:setup": "npm run setup -w @adapt/server",
+    "e2e": "npm run e2e -w @adapt/desktop"
+  }
+}

@@ -1,0 +1,130 @@
+# Builds Adapt for Mac, Windows and Linux, publishes the installers as a GitHub Release,
+# then deploys the signed update feed to Netlify so everyone's app updates itself.
+#
+# Ship a full release:   bump apps/desktop/package.json "version", commit, then push a tag like v0.2.0
+# Ship only a new UI:    Actions > Release > Run workflow, tick "ui_only" and give a ui_version (e.g. 0.2.1)
+#
+# Needs these repository secrets: ADAPT_UPDATE_KEY, NETLIFY_AUTH_TOKEN, NETLIFY_SITE_ID
+# and the repository variable ADAPT_UPDATE_URL (your Netlify site address). See README.
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      ui_only:
+        description: "Only ship a new interface (no new installers)"
+        type: boolean
+        default: false
+      ui_version:
+        description: "Interface version for a UI-only update, for example 0.2.1"
+        type: string
+        required: false
+
+permissions:
+  contents: write
+
+env:
+  CSC_IDENTITY_AUTO_DISCOVERY: "false"
+
+jobs:
+  build:
+    if: ${{ !inputs.ui_only }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-14
+            target: --mac --arm64 --x64
+          - os: windows-latest
+            target: --win --x64
+          - os: ubuntu-latest
+            target: --linux --x64
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Check the tag matches the app version
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: bash
+        run: |
+          v=$(node -p "require('./apps/desktop/package.json').version")
+          [ "v$v" = "$GITHUB_REF_NAME" ] || { echo "Tag $GITHUB_REF_NAME doesn't match package version $v"; exit 1; }
+      - run: npm test -w @adapt/guard && npm test -w @adapt/protocol
+      - run: npm run build -w @adapt/desktop
+      - run: npx electron-builder ${{ matrix.target }} --publish never
+        working-directory: apps/desktop
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist-${{ matrix.os }}
+          if-no-files-found: error
+          path: |
+            apps/desktop/release/*.zip
+            apps/desktop/release/*.dmg
+            apps/desktop/release/*.exe
+            apps/desktop/release/*.AppImage
+
+  publish:
+    needs: build
+    if: ${{ !inputs.ui_only }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run build -w @adapt/desktop
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - name: Publish the GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" dist/* --title "Adapt ${GITHUB_REF_NAME#v}" --generate-notes
+      - name: Build the update site
+        env:
+          ADAPT_UPDATE_KEY: ${{ secrets.ADAPT_UPDATE_KEY }}
+        run: >
+          node scripts/make-update-site.mjs
+          --version "${GITHUB_REF_NAME#v}"
+          --assets dist
+          --download-base "https://github.com/${{ github.repository }}/releases/download/${GITHUB_REF_NAME}"
+          --out site
+      - name: Deploy the update site to Netlify
+        env:
+          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+          NETLIFY_SITE_ID: ${{ secrets.NETLIFY_SITE_ID }}
+        run: npx --yes netlify-cli deploy --prod --dir site --site "$NETLIFY_SITE_ID" --auth "$NETLIFY_AUTH_TOKEN" --message "Adapt ${GITHUB_REF_NAME}"
+
+  ui:
+    if: ${{ inputs.ui_only }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run build -w @adapt/desktop
+      - name: Build the update site with the new interface
+        env:
+          ADAPT_UPDATE_KEY: ${{ secrets.ADAPT_UPDATE_KEY }}
+        run: >
+          node scripts/make-update-site.mjs --ui-only
+          --ui-version "${{ inputs.ui_version }}"
+          --previous "${{ vars.ADAPT_UPDATE_URL }}/latest.json"
+          --out site
+      - name: Deploy to Netlify
+        env:
+          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+          NETLIFY_SITE_ID: ${{ secrets.NETLIFY_SITE_ID }}
+        run: npx --yes netlify-cli deploy --prod --dir site --site "$NETLIFY_SITE_ID" --auth "$NETLIFY_AUTH_TOKEN" --message "Adapt interface ${{ inputs.ui_version }}"

@@ -1,0 +1,29 @@
+appId: app.adapt.desktop
+productName: Adapt
+artifactName: "Adapt-${version}-${os}-${arch}.${ext}"
+directories:
+  output: release
+files:
+  - out/**
+  - package.json
+  # Adapt drives the user's own Claude Code, so the SDK's bundled copy (300+ MB) stays out of the installer.
+  - "!**/node_modules/@anthropic-ai/claude-agent-sdk-*/**"
+protocols:
+  - name: Adapt invite links
+    schemes: [adapt]
+publish: null
+mac:
+  target: [dmg, zip]
+  category: public.app-category.developer-tools
+  identity: null
+  icon: build/icon.png
+win:
+  target: [nsis]
+  icon: build/icon.png
+nsis:
+  oneClick: true
+  perMachine: false
+linux:
+  target: [AppImage]
+  category: Development
+  icon: build/icon.png
