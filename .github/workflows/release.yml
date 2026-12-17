@@ -102,7 +102,7 @@ jobs:
         env:
           NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
           NETLIFY_SITE_ID: ${{ secrets.NETLIFY_SITE_ID }}
-        run: npx --yes netlify-cli deploy --prod --dir site --site "$NETLIFY_SITE_ID" --auth "$NETLIFY_AUTH_TOKEN" --message "Adapt ${GITHUB_REF_NAME}"
+        run: cp -R site "$RUNNER_TEMP/site" && cd "$RUNNER_TEMP/site" && npx --yes netlify-cli deploy --prod --dir . --site "$NETLIFY_SITE_ID" --auth "$NETLIFY_AUTH_TOKEN" --message "Adapt ${GITHUB_REF_NAME}"
 
   ui:
     if: ${{ inputs.ui_only }}
@@ -127,4 +127,4 @@ jobs:
         env:
           NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
           NETLIFY_SITE_ID: ${{ secrets.NETLIFY_SITE_ID }}
-        run: npx --yes netlify-cli deploy --prod --dir site --site "$NETLIFY_SITE_ID" --auth "$NETLIFY_AUTH_TOKEN" --message "Adapt interface ${{ inputs.ui_version }}"
+        run: cp -R site "$RUNNER_TEMP/site" && cd "$RUNNER_TEMP/site" && npx --yes netlify-cli deploy --prod --dir . --site "$NETLIFY_SITE_ID" --auth "$NETLIFY_AUTH_TOKEN" --message "Adapt interface ${{ inputs.ui_version }}"
